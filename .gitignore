@@ -1,0 +1,7 @@
+.DS_Store
+*.bak
+*.bak-*
+*.log
+linux/i3/caps-guard
+linux/i3/clip-manager
+linux/i3/input-helper

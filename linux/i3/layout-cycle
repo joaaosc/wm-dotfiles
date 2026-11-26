@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+# ~/.config/i3/layout-cycle -- chamado pelo i3 ($mod+F11).
+#
+# Cicla o leiaute lado a lado -> um embaixo do outro -> empilhado -> abas no
+# primeiro contêiner, acima da janela em foco, que tenha mais de uma janela.
+#
+# Por que não só "layout toggle ...": esse comando age no contêiner logo acima
+# da janela. Depois de um "split h/v" cada janela fica dentro de um contêiner
+# só dela, e trocar o leiaute desse contêiner não muda nada na tela (no máximo
+# pisca a barra de título).
+
+import json
+import subprocess
+import sys
+
+CYCLE = "splith splitv stacking tabbed"
+
+
+def i3(*args):
+    return subprocess.run(["i3-msg", *args], capture_output=True, text=True, check=True).stdout
+
+
+def path_to_focus(node, path):
+    path.append(node)
+    if node.get("focused"):
+        return True
+    for child in node.get("nodes", []) + node.get("floating_nodes", []):
+        if path_to_focus(child, path):
+            return True
+    path.pop()
+    return False
+
+
+def main():
+    path = []
+    if not path_to_focus(json.loads(i3("-t", "get_tree")), path):
+        return 1
+    # path = [root, output, content, workspace, ..., janela em foco]
+    target = path[-1]
+    for parent in reversed(path[:-1]):
+        if parent["type"] == "workspace" or len(parent.get("nodes", [])) > 1:
+            break
+        target = parent
+    # "layout toggle" com critério troca o leiaute do pai do contêiner indicado
+    i3(f"[con_id={target['id']}] layout toggle {CYCLE}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

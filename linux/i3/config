@@ -1,0 +1,198 @@
+# i3 config file (v4)
+#
+# Referencia completa: https://i3wm.org/docs/userguide.html
+#
+# Base: /etc/i3/config (padrao do pacote x11-wm/i3), com duas diferencas:
+#   1. modificador = tecla Super (Mod4), para o Alt ficar livre no terminal;
+#   2. sem os programas de exemplo que nao estao instalados
+#      (dex, xss-lock, i3lock, nm-applet, pactl).
+# Para usar Alt como modificador, troque Mod4 por Mod1 na linha abaixo.
+
+set $mod Mod4
+
+# Fonte dos titulos das janelas e da barra
+font pango:JetBrains Mono 10
+
+# Cores das janelas: verde "Matrix" na janela em foco (borda e barra de titulo).
+# O indicador (lado onde a proxima janela abre) fica num verde mais escuro.
+# classe                 borda    fundo    texto    indicador child_border
+client.focused           #00ff41  #00ff41  #000000  #008f11   #00ff41
+
+# Borda de 1 px (o padrao e 2) em volta das janelas, com barra de titulo
+default_border normal 1
+default_floating_border normal 1
+
+# Direcoes na fileira central, nas mesmas posicoes do padrao do i3.
+# No teclado ABNT2 a tecla a direita do L e o c-cedilha.
+set $up l
+set $down k
+set $left j
+set $right ccedilla
+
+# Mouse+$mod arrasta janelas flutuantes
+floating_modifier $mod
+
+# arrastar janelas lado a lado pela barra de titulo ou com $mod pressionado
+tiling_drag modifier titlebar
+
+# abrir um terminal
+bindsym $mod+Return exec i3-sensible-terminal
+
+# fechar a janela em foco
+bindsym $mod+Shift+q kill
+
+# lancador de programas
+bindsym $mod+d exec --no-startup-id dmenu_run
+
+# mudar o foco
+bindsym $mod+$left focus left
+bindsym $mod+$down focus down
+bindsym $mod+$up focus up
+bindsym $mod+$right focus right
+
+bindsym $mod+Left focus left
+bindsym $mod+Down focus down
+bindsym $mod+Up focus up
+bindsym $mod+Right focus right
+
+# mover a janela em foco
+bindsym $mod+Shift+$left move left
+bindsym $mod+Shift+$down move down
+bindsym $mod+Shift+$up move up
+bindsym $mod+Shift+$right move right
+
+bindsym $mod+Shift+Left move left
+bindsym $mod+Shift+Down move down
+bindsym $mod+Shift+Up move up
+bindsym $mod+Shift+Right move right
+
+# proxima janela abre ao lado (h) ou abaixo (v)
+bindsym $mod+h split h
+bindsym $mod+v split v
+
+# tela cheia
+bindsym $mod+f fullscreen toggle
+
+# leiaute: $mod+F11 cicla lado a lado -> um embaixo do outro -> empilhado ->
+# abas -> lado a lado, no grupo de janelas da janela em foco (ver o script).
+# (Os padroes $mod+s/w/e foram tirados.)
+# Com o Fn Lock ligado (LED aceso) a tecla F11 do notebook manda Ctrl+Super+Tab
+# em vez de F11; a segunda linha faz o atalho valer nos dois estados.
+bindsym $mod+F11 exec --no-startup-id ~/.config/i3/layout-cycle
+bindsym $mod+Control+Tab exec --no-startup-id ~/.config/i3/layout-cycle
+
+# som e brilho: teclas de midia do notebook (F1-F3 e F5-F6 com o Fn Lock aceso).
+# O X ja traduz as teclas em XF86Audio*/XF86MonBrightness*; faltava quem agisse.
+# Som pelo PulseAudio (pactl); brilho pelo xbacklight do sys-power/acpilight,
+# que escreve em /sys/class/backlight (grupo video, pela regra udev do pacote).
+bindsym XF86AudioRaiseVolume  exec --no-startup-id pactl set-sink-volume @DEFAULT_SINK@ +5%
+bindsym XF86AudioLowerVolume  exec --no-startup-id pactl set-sink-volume @DEFAULT_SINK@ -5%
+bindsym XF86AudioMute         exec --no-startup-id pactl set-sink-mute @DEFAULT_SINK@ toggle
+bindsym XF86AudioMicMute      exec --no-startup-id pactl set-source-mute @DEFAULT_SOURCE@ toggle
+bindsym XF86MonBrightnessUp   exec --no-startup-id xbacklight -inc 5
+bindsym XF86MonBrightnessDown exec --no-startup-id xbacklight -dec 5
+
+# alternar lado a lado / flutuante
+bindsym $mod+Shift+space floating toggle
+
+# alternar foco entre janelas lado a lado e flutuantes
+bindsym $mod+space focus mode_toggle
+
+# foco no container pai
+bindsym $mod+a focus parent
+
+# scratchpad: guardar a janela / mostrar a proxima guardada
+bindsym $mod+Shift+minus move scratchpad
+bindsym $mod+minus scratchpad show
+
+# areas de trabalho
+set $ws1 "1"
+set $ws2 "2"
+set $ws3 "3"
+set $ws4 "4"
+set $ws5 "5"
+set $ws6 "6"
+set $ws7 "7"
+set $ws8 "8"
+set $ws9 "9"
+set $ws10 "10"
+
+bindsym $mod+1 workspace number $ws1
+bindsym $mod+2 workspace number $ws2
+bindsym $mod+3 workspace number $ws3
+bindsym $mod+4 workspace number $ws4
+bindsym $mod+5 workspace number $ws5
+bindsym $mod+6 workspace number $ws6
+bindsym $mod+7 workspace number $ws7
+bindsym $mod+8 workspace number $ws8
+bindsym $mod+9 workspace number $ws9
+bindsym $mod+0 workspace number $ws10
+
+bindsym $mod+Shift+1 move container to workspace number $ws1
+bindsym $mod+Shift+2 move container to workspace number $ws2
+bindsym $mod+Shift+3 move container to workspace number $ws3
+bindsym $mod+Shift+4 move container to workspace number $ws4
+bindsym $mod+Shift+5 move container to workspace number $ws5
+bindsym $mod+Shift+6 move container to workspace number $ws6
+bindsym $mod+Shift+7 move container to workspace number $ws7
+bindsym $mod+Shift+8 move container to workspace number $ws8
+bindsym $mod+Shift+9 move container to workspace number $ws9
+bindsym $mod+Shift+0 move container to workspace number $ws10
+
+# recarregar este arquivo
+bindsym $mod+Shift+c reload
+# reiniciar o i3 no lugar (mantem as janelas)
+bindsym $mod+Shift+r restart
+# sair do i3 pelo teclado: $mod+Shift+e e depois "s" (Esc ou Enter cancelam).
+# A pergunta aparece na barra, ao lado das areas de trabalho.
+set $mode_sair Sair do i3? [s] sim  [Esc] cancelar
+mode "$mode_sair" {
+        bindsym s exit
+        bindsym Escape mode "default"
+        bindsym Return mode "default"
+}
+bindsym $mod+Shift+e mode "$mode_sair"
+
+# modo de redimensionamento
+mode "resize" {
+        bindsym $left       resize shrink width 10 px or 10 ppt
+        bindsym $down       resize grow height 10 px or 10 ppt
+        bindsym $up         resize shrink height 10 px or 10 ppt
+        bindsym $right      resize grow width 10 px or 10 ppt
+
+        bindsym Left        resize shrink width 10 px or 10 ppt
+        bindsym Down        resize grow height 10 px or 10 ppt
+        bindsym Up          resize shrink height 10 px or 10 ppt
+        bindsym Right       resize grow width 10 px or 10 ppt
+
+        # voltar ao normal: Enter, Esc ou $mod+r
+        bindsym Return mode "default"
+        bindsym Escape mode "default"
+        bindsym $mod+r mode "default"
+}
+
+bindsym $mod+r mode "resize"
+
+# protecao de Caps Lock (inicia sempre desativado/travado; F7 trava, segurar F7 > 2s destrava e pergunta [y/n])
+exec_always --no-startup-id ~/.config/i3/caps-guard daemon --replace
+
+# gerenciador de clipboard X11 (mantem Ctrl+C ativo mesmo apos fechar a janela de origem)
+exec_always --no-startup-id ~/.config/i3/clip-manager daemon --replace
+
+# controle de touchpad (rolagem menos sensivel) e scroll no numpad (8/2 sem NumLock)
+exec_always --no-startup-id ~/.config/i3/input-helper daemon --replace
+
+set $mode_caps Caps Lock: [y] ativar  [n] desativar  [Esc] cancelar
+mode "$mode_caps" {
+        bindsym y exec --no-startup-id ~/.config/i3/caps-guard cmd on, mode "default"
+        bindsym Shift+y exec --no-startup-id ~/.config/i3/caps-guard cmd on, mode "default"
+        bindsym n exec --no-startup-id ~/.config/i3/caps-guard cmd lock, mode "default"
+        bindsym Shift+n exec --no-startup-id ~/.config/i3/caps-guard cmd lock, mode "default"
+        bindsym Escape exec --no-startup-id ~/.config/i3/caps-guard cmd lock, mode "default"
+        bindsym F7 exec --no-startup-id ~/.config/i3/caps-guard cmd f7-in-mode
+}
+
+# barra com areas de trabalho, indicador de Caps Lock e o i3status
+bar {
+        status_command ~/.config/i3/status-wrapper.py
+}

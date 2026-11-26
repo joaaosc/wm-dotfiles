@@ -1,0 +1,11 @@
+#!/bin/bash
+# ~/.config/aerospace/notify-mode
+# Envia o modo atual do AeroSpace para o HUD do Hammerspoon.
+
+set -euo pipefail
+
+AEROSPACE="/opt/homebrew/bin/aerospace"
+[ -x "$AEROSPACE" ] || AEROSPACE="$(command -v aerospace)"
+
+mode="$("$AEROSPACE" list-modes --current 2>/dev/null || printf 'main')"
+open -g "hammerspoon://aerospace?mode=${mode}" >/dev/null 2>&1 || true

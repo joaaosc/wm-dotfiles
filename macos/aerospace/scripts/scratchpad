@@ -1,0 +1,99 @@
+#!/bin/bash
+# ~/.config/aerospace/scratchpad
+# Emulação do scratchpad do i3 ($mod+Shift+minus / $mod+minus) no AeroSpace.
+#
+# Uso:
+#   scratchpad move   -> guarda a janela em foco no workspace oculto "scratchpad"
+#   scratchpad toggle -> se a janela focada for do scratchpad, guarda de volta;
+#                        caso contrário, traz a próxima janela guardada em modo flutuante.
+
+set -euo pipefail
+
+AEROSPACE="/opt/homebrew/bin/aerospace"
+[ -x "$AEROSPACE" ] || AEROSPACE="$(command -v aerospace)"
+
+SCRATCH_WS="scratchpad"
+STATE_DIR="${HOME}/.local/state"
+STATE_FILE="${STATE_DIR}/aerospace-scratchpad-ids"
+
+mkdir -p "$STATE_DIR"
+touch "$STATE_FILE"
+
+cmd="${1:-toggle}"
+
+# Mantém no arquivo de estado apenas IDs de janelas que ainda existem.
+prune_state() {
+    local all_ids tmp
+    all_ids="$("$AEROSPACE" list-windows --all --format '%{window-id}' 2>/dev/null || true)"
+    tmp="$(mktemp)"
+    while IFS= read -r id; do
+        [ -n "$id" ] || continue
+        if printf '%s\n' "$all_ids" | grep -qx "$id"; then
+            printf '%s\n' "$id" >> "$tmp"
+        fi
+    done < "$STATE_FILE"
+    mv "$tmp" "$STATE_FILE"
+}
+
+register_id() {
+    local id="$1"
+    if ! grep -qx "$id" "$STATE_FILE" 2>/dev/null; then
+        printf '%s\n' "$id" >> "$STATE_FILE"
+    fi
+}
+
+is_registered() {
+    local id="$1"
+    grep -qx "$id" "$STATE_FILE" 2>/dev/null
+}
+
+case "$cmd" in
+    move)
+        focused_id="$("$AEROSPACE" list-windows --focused --format '%{window-id}' 2>/dev/null || true)"
+        [ -n "$focused_id" ] || exit 0
+        prune_state
+        register_id "$focused_id"
+        "$AEROSPACE" move-node-to-workspace --window-id "$focused_id" "$SCRATCH_WS"
+        ;;
+
+    toggle)
+        prune_state
+        cur_ws="$("$AEROSPACE" list-workspaces --focused 2>/dev/null || true)"
+        [ -n "$cur_ws" ] || exit 0
+
+        focused_info="$("$AEROSPACE" list-windows --focused --format '%{window-id}|%{window-parent-container-layout}' 2>/dev/null || true)"
+        focused_id="${focused_info%%|*}"
+        focused_layout="${focused_info#*|}"
+
+        # Se a janela atualmente em foco já veio do scratchpad e está flutuando aqui, guarda de volta.
+        if [ -n "$focused_id" ] && [ "$cur_ws" != "$SCRATCH_WS" ] && [ "$focused_layout" = "floating" ] && is_registered "$focused_id"; then
+            "$AEROSPACE" move-node-to-workspace --window-id "$focused_id" "$SCRATCH_WS"
+            exit 0
+        fi
+
+        # Caso contrário, procura a próxima janela guardada no workspace scratchpad.
+        next_id="$("$AEROSPACE" list-windows --workspace "$SCRATCH_WS" --format '%{window-id}' 2>/dev/null | head -n 1 || true)"
+        if [ -n "$next_id" ]; then
+            register_id "$next_id"
+            "$AEROSPACE" move-node-to-workspace --window-id "$next_id" "$cur_ws"
+            "$AEROSPACE" focus --window-id "$next_id"
+            "$AEROSPACE" layout --window-id "$next_id" floating
+            exit 0
+        fi
+
+        # Se não há nenhuma guardada, mas alguma janela do scratchpad já está visível
+        # (sem foco) no workspace atual, traz o foco para ela.
+        while IFS='|' read -r wid wlayout; do
+            [ -n "$wid" ] || continue
+            if [ "$wlayout" = "floating" ] && is_registered "$wid"; then
+                "$AEROSPACE" focus --window-id "$wid"
+                exit 0
+            fi
+        done < <("$AEROSPACE" list-windows --workspace "$cur_ws" --format '%{window-id}|%{window-parent-container-layout}' 2>/dev/null || true)
+        ;;
+
+    *)
+        echo "Uso: $0 [move|toggle]" >&2
+        exit 2
+        ;;
+esac

@@ -1,0 +1,298 @@
+# ~/.aerospace.toml — configuração adaptada do i3 (Gentoo) para macOS + AeroSpace 0.21.3-Beta
+#
+# Mapa de modificadores do sistema (zero disputa entre ferramentas):
+#   alt (⌥)            -> AeroSpace (apenas j/k/l/;, 1..0, Tab e / no modo normal)
+#                         ⌥+Setas, ⌥], ⌥\ e demais ⌥+letras (b, f, d, p, t, c=ç, .) ficam 100% livres
+#   cmd (⌘)            -> macOS, Kitty, Neovim, Xcode, navegadores e Hammerspoon (⌘⇧A/C)
+#   ctrl (⌃)           -> terminal, Neovim e smart-splits (⌃h/j/k/l)
+#   ctrl+alt+shift     -> camada Caps/Hyper (Karabiner) — 100% reservada fora do AeroSpace
+#
+# Direções na fileira central (idênticas ao i3 em ABNT2, mesma posição física no teclado ANSI):
+#   j = esquerda | k = baixo | l = cima | semicolon (;) = direita
+
+config-version = 2
+
+# Inicia o JankyBorders (borda neutra translúcida fina só na janela em foco).
+after-startup-command = [
+    'exec-and-forget borders active_color=0xffe8eef8 inactive_color=0x00000000 width=3.0 style=round hidpi=on order=above'
+]
+
+# Mantido false durante os testes; troque para true quando quiser iniciar no login.
+start-at-login = false
+
+# Recarrega automaticamente ao salvar este arquivo.
+auto-reload-config = true
+
+# Estilo i3: desligados para que 'split horizontal' (h) e 'split vertical' (v)
+# preparem a abertura da próxima janela exatamente como no i3.
+# Use ⌥/ depois Shift+T (flatten-workspace-tree) quando quiser limpar a árvore.
+enable-normalization-flatten-containers = false
+enable-normalization-opposite-orientation-for-nested-containers = false
+
+# Espaço visível das bordas no modo accordion (análogo a stacking/tabbed do i3).
+accordion-padding = 30
+
+# Valores possíveis: tiles | accordion
+default-root-container-layout = 'tiles'
+
+# Valores possíveis: horizontal | vertical | auto
+default-root-container-orientation = 'auto'
+
+# Move o mouse para o centro do monitor ao trocar de monitor pelo teclado.
+on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
+
+# Mantém Cmd+H nativo do macOS funcionando normalmente.
+automatically-unhide-macos-hidden-apps = false
+
+# 10 áreas de trabalho fixas (1..9 e 10 na tecla 0), igual ao i3.
+persistent-workspaces = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]
+
+# Mostra aviso discreto no topo da tela via Hammerspoon ao entrar/sair dos modos.
+on-mode-changed = ['exec-and-forget "$HOME/.config/aerospace/notify-mode"']
+
+focus-follows-mouse.enabled = false
+
+# Mapeia por posição física QWERTY (no teclado ANSI + Brazilian - Pro,
+# 'semicolon' fica na mesma posição física do 'ç' no teclado ABNT2).
+key-mapping.preset = 'qwerty'
+
+# Espaçamento limpo de 6 px (acompanha cantos arredondados do macOS e JankyBorders).
+gaps.inner.horizontal = 6
+gaps.inner.vertical =   6
+gaps.outer.left =       6
+gaps.outer.bottom =     6
+gaps.outer.top =        6
+gaps.outer.right =      6
+
+# Garante /opt/homebrew/bin no PATH de comandos disparados pelo AeroSpace.
+[exec]
+    inherit-env-vars = true
+
+[exec.env-vars]
+    PATH = '/opt/homebrew/bin:/opt/homebrew/sbin:${PATH}'
+
+# =============================================================================
+# MODO MAIN — minimalista: navegação, workspaces, ciclo de layout e entrada no service
+# =============================================================================
+[mode.main.binding]
+    # Mudar foco na fileira central (igual ao i3: j/k/l/;)
+    alt-j = 'focus left'
+    alt-k = 'focus down'
+    alt-l = 'focus up'
+    alt-semicolon = 'focus right'
+
+    # Mover janela na fileira central (igual ao i3: Shift + j/k/l/;)
+    alt-shift-j = 'move left'
+    alt-shift-k = 'move down'
+    alt-shift-l = 'move up'
+    alt-shift-semicolon = 'move right'
+
+    # Ir para workspace 1..10 (0 -> workspace 10)
+    alt-1 = 'workspace 1'
+    alt-2 = 'workspace 2'
+    alt-3 = 'workspace 3'
+    alt-4 = 'workspace 4'
+    alt-5 = 'workspace 5'
+    alt-6 = 'workspace 6'
+    alt-7 = 'workspace 7'
+    alt-8 = 'workspace 8'
+    alt-9 = 'workspace 9'
+    alt-0 = 'workspace 10'
+
+    # Mover janela para workspace 1..10 mantendo o foco no workspace atual (igual ao i3)
+    alt-shift-1 = 'move-node-to-workspace 1'
+    alt-shift-2 = 'move-node-to-workspace 2'
+    alt-shift-3 = 'move-node-to-workspace 3'
+    alt-shift-4 = 'move-node-to-workspace 4'
+    alt-shift-5 = 'move-node-to-workspace 5'
+    alt-shift-6 = 'move-node-to-workspace 6'
+    alt-shift-7 = 'move-node-to-workspace 7'
+    alt-shift-8 = 'move-node-to-workspace 8'
+    alt-shift-9 = 'move-node-to-workspace 9'
+    alt-shift-0 = 'move-node-to-workspace 10'
+
+    # Alternar entre o workspace atual e o anterior / mover workspace para outro monitor
+    alt-tab = 'workspace-back-and-forth'
+    alt-shift-tab = 'move-workspace-to-monitor --wrap-around next'
+
+    # Ciclar layout (h_tiles -> v_tiles -> v_accordion -> h_accordion), igual a $mod+Ctrl+Tab no i3
+    alt-ctrl-tab = 'exec-and-forget "$HOME/.config/aerospace/layout-cycle"'
+
+    # Entrar no modo service (splits, fullscreen, flutuante, scratchpad, resize, fechar, sair...)
+    alt-slash = 'mode service'
+
+# =============================================================================
+# MODO SERVICE (⌥/) — executa a ação e volta automaticamente ao modo main
+# =============================================================================
+[mode.service.binding]
+    # Cancelar e voltar ao normal
+    esc = 'mode main'
+    alt-slash = 'mode main'
+    backspace = 'mode main'
+
+    # Splits estilo i3: próxima janela abre ao lado (h) ou abaixo (v)
+    h = ['split horizontal', 'mode main']
+    v = ['split vertical', 'mode main']
+
+    # Juntar janela com a vizinha num contêiner comum (extra do AeroSpace)
+    ctrl-j = ['join-with left', 'mode main']
+    ctrl-k = ['join-with down', 'mode main']
+    ctrl-l = ['join-with up', 'mode main']
+    ctrl-semicolon = ['join-with right', 'mode main']
+
+    # Tela cheia do AeroSpace (f) ou nativa do macOS (Shift+f)
+    f = ['fullscreen', 'mode main']
+    shift-f = ['macos-native-fullscreen', 'mode main']
+
+    # Ciclar layout (t, F11 ou Ctrl+Tab) e atalhos diretos de layout
+    t = ['exec-and-forget "$HOME/.config/aerospace/layout-cycle"', 'mode main']
+    f11 = ['exec-and-forget "$HOME/.config/aerospace/layout-cycle"', 'mode main']
+    ctrl-tab = ['exec-and-forget "$HOME/.config/aerospace/layout-cycle"', 'mode main']
+    slash = ['layout tiles horizontal vertical', 'mode main']
+    comma = ['layout accordion horizontal vertical', 'mode main']
+
+    # Organização da árvore: igualar tamanhos (= ou a) e achatar árvore (Shift+T)
+    equal = ['balance-sizes', 'mode main']
+    a = ['balance-sizes', 'mode main']
+    shift-t = ['flatten-workspace-tree', 'mode main']
+
+    # Alternar lado a lado / flutuante (Shift+Space) e voltar foco anterior (Space)
+    shift-space = ['layout floating tiling', 'mode main']
+    space = ['focus-back-and-forth', 'mode main']
+
+    # Scratchpad: guardar janela (Shift+-) e mostrar/esconder (-)
+    shift-minus = ['exec-and-forget "$HOME/.config/aerospace/scratchpad" move', 'mode main']
+    minus = ['exec-and-forget "$HOME/.config/aerospace/scratchpad" toggle', 'mode main']
+
+    # Abrir nova janela limpa do Kitty (Enter) e Spotlight (d)
+    enter = ['mode main', 'exec-and-forget kitty --single-instance --session none -d ~']
+    d = ['mode main', '''exec-and-forget osascript -e 'tell application "System Events" to keystroke space using {command down}' ''']
+
+    # Fechar janela focada (Shift+Q ou q) / fechar todas menos a atual (Shift+Backspace)
+    shift-q = ['close', 'mode main']
+    q = ['close', 'mode main']
+    shift-backspace = ['close-all-windows-but-current', 'mode main']
+
+    # Entrar no modo de redimensionamento (r)
+    r = 'mode resize'
+
+    # Recarregar configuração (Shift+C ou Shift+R)
+    shift-c = ['reload-config', 'mode main']
+    shift-r = ['reload-config', 'mode main']
+
+    # Entrar no modo sair / pausar AeroSpace (Shift+E)
+    shift-e = 'mode exit'
+
+# =============================================================================
+# MODO RESIZE (⌥/ depois r) — idêntico ao mode "resize" do i3
+# =============================================================================
+[mode.resize.binding]
+    # Ajuste fino (50 pt)
+    j = 'resize width -50'
+    k = 'resize height +50'
+    l = 'resize height -50'
+    semicolon = 'resize width +50'
+
+    left = 'resize width -50'
+    down = 'resize height +50'
+    up = 'resize height -50'
+    right = 'resize width +50'
+
+    # Ajuste rápido (150 pt)
+    shift-j = 'resize width -150'
+    shift-k = 'resize height +150'
+    shift-l = 'resize height -150'
+    shift-semicolon = 'resize width +150'
+
+    shift-left = 'resize width -150'
+    shift-down = 'resize height +150'
+    shift-up = 'resize height -150'
+    shift-right = 'resize width +150'
+
+    # Ajuste inteligente no eixo do contêiner e equalização
+    minus = 'resize smart -50'
+    equal = 'resize smart +50'
+    0 = 'balance-sizes'
+
+    # Voltar ao normal
+    enter = 'mode main'
+    esc = 'mode main'
+    r = 'mode main'
+
+# =============================================================================
+# MODO EXIT (⌥/ depois Shift+E) — análogo ao "$mode_sair" do i3
+# [p] pausar/retomar tiling   [s] encerrar AeroSpace   [Esc/Enter] cancelar
+# =============================================================================
+[mode.exit.binding]
+    p = ['enable toggle', 'mode main']
+    s = ['mode main', '''exec-and-forget osascript -e 'tell application "AeroSpace" to quit' ''']
+    esc = 'mode main'
+    enter = 'mode main'
+
+# =============================================================================
+# JANELAS FLUTUANTES AUTOMÁTICAS — utilitários, diálogos e popups do macOS
+# =============================================================================
+[[on-window-detected]]
+    if.app-id = 'com.apple.systempreferences'
+    run = 'layout floating'
+
+[[on-window-detected]]
+    if.app-id = 'com.apple.calculator'
+    run = 'layout floating'
+
+[[on-window-detected]]
+    if.app-id = 'com.apple.Passwords'
+    run = 'layout floating'
+
+[[on-window-detected]]
+    if.app-id = 'com.apple.ActivityMonitor'
+    run = 'layout floating'
+
+[[on-window-detected]]
+    if.app-id = 'org.p0deje.Maccy'
+    run = 'layout floating'
+
+[[on-window-detected]]
+    if.app-id = 'com.wiheads.paste-direct'
+    run = 'layout floating'
+
+[[on-window-detected]]
+    if.app-id = 'com.mowglii.ItsycalApp'
+    run = 'layout floating'
+
+[[on-window-detected]]
+    if.app-id = 'org.hammerspoon.Hammerspoon'
+    run = 'layout floating'
+
+[[on-window-detected]]
+    if.app-id = 'org.pqrs.Karabiner-Elements.Settings'
+    run = 'layout floating'
+
+[[on-window-detected]]
+    if.app-id = 'org.pqrs.Karabiner-EventViewer'
+    run = 'layout floating'
+
+[[on-window-detected]]
+    if.app-id = 'at.obdev.littlesnitch'
+    run = 'layout floating'
+
+[[on-window-detected]]
+    if.app-id = 'com.sattlerjoshua.BetterCapture'
+    run = 'layout floating'
+
+[[on-window-detected]]
+    if.app-id = 'com.caldis.Mos'
+    run = 'layout floating'
+
+[[on-window-detected]]
+    if.app-id = 'com.sbmpost.AutoRaise'
+    run = 'layout floating'
+
+[[on-window-detected]]
+    if.window-title-regex-substring = 'Picture-in-Picture|Picture in Picture|Imagem em Imagem'
+    run = 'layout floating'
+
+[[on-window-detected]]
+    if.app-id = 'com.apple.finder'
+    if.window-title-regex-substring = 'Copy|Copiar|Info|Informações|Trash|Lixo|Quick Look|Visualização Rápida'
+    run = 'layout floating'
