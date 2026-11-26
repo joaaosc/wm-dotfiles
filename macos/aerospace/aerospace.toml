@@ -1,7 +1,7 @@
 # ~/.aerospace.toml — configuração adaptada do i3 (Gentoo) para macOS + AeroSpace 0.21.3-Beta
 #
 # Mapa de modificadores do sistema (zero disputa entre ferramentas):
-#   alt (⌥)            -> AeroSpace (apenas j/k/l/;, 1..0, Tab e / no modo normal)
+#   alt (⌥)            -> AeroSpace (j/k/l/;, 1..0, Space, =, Tab e / no modo normal)
 #                         ⌥+Setas, ⌥], ⌥\ e demais ⌥+letras (b, f, d, p, t, c=ç, .) ficam 100% livres
 #   cmd (⌘)            -> macOS, Kitty, Neovim, Xcode, navegadores e Hammerspoon (⌘⇧A/C)
 #   ctrl (⌃)           -> terminal, Neovim e smart-splits (⌃h/j/k/l)
@@ -12,10 +12,7 @@
 
 config-version = 2
 
-# Inicia o JankyBorders (borda neutra translúcida fina só na janela em foco).
-after-startup-command = [
-    'exec-and-forget borders active_color=0xffe8eef8 inactive_color=0x00000000 width=3.0 style=round hidpi=on order=above'
-]
+after-startup-command = []
 
 # Mantido false durante os testes; troque para true quando quiser iniciar no login.
 start-at-login = false
@@ -23,13 +20,12 @@ start-at-login = false
 # Recarrega automaticamente ao salvar este arquivo.
 auto-reload-config = true
 
-# Estilo i3: desligados para que 'split horizontal' (h) e 'split vertical' (v)
-# preparem a abertura da próxima janela exatamente como no i3.
-# Use ⌥/ depois Shift+T (flatten-workspace-tree) quando quiser limpar a árvore.
-enable-normalization-flatten-containers = false
-enable-normalization-opposite-orientation-for-nested-containers = false
+# Normalização automática ligada: mantém a árvore sempre limpa ao abrir, mover e fechar
+# janelas (sem contêineres fantasmas que quebram o ciclo de layout ou espremem janelas).
+enable-normalization-flatten-containers = true
+enable-normalization-opposite-orientation-for-nested-containers = true
 
-# Espaço visível das bordas no modo accordion (análogo a stacking/tabbed do i3).
+# Espaço visível das bordas no modo accordion (análogo a tabbed/stacking do i3).
 accordion-padding = 30
 
 # Valores possíveis: tiles | accordion
@@ -56,7 +52,7 @@ focus-follows-mouse.enabled = false
 # 'semicolon' fica na mesma posição física do 'ç' no teclado ABNT2).
 key-mapping.preset = 'qwerty'
 
-# Espaçamento limpo de 6 px (acompanha cantos arredondados do macOS e JankyBorders).
+# Espaçamento limpo de 6 px entre janelas e bordas da tela.
 gaps.inner.horizontal = 6
 gaps.inner.vertical =   6
 gaps.outer.left =       6
@@ -72,7 +68,7 @@ gaps.outer.right =      6
     PATH = '/opt/homebrew/bin:/opt/homebrew/sbin:${PATH}'
 
 # =============================================================================
-# MODO MAIN — minimalista: navegação, workspaces, ciclo de layout e entrada no service
+# MODO MAIN — navegação, workspaces, ciclo de layout, tiling/floating e service
 # =============================================================================
 [mode.main.binding]
     # Mudar foco na fileira central (igual ao i3: j/k/l/;)
@@ -111,14 +107,20 @@ gaps.outer.right =      6
     alt-shift-9 = 'move-node-to-workspace 9'
     alt-shift-0 = 'move-node-to-workspace 10'
 
+    # Ciclar layout em 1 toque (lado a lado -> vertical -> abas -> empilhado)
+    alt-space = 'exec-and-forget "$HOME/.config/aerospace/layout-cycle"'
+
+    # Alternar janela entre mosaico (tiling) e flutuante (floating) — igual a $mod+Shift+Space no i3
+    alt-shift-space = ['layout floating tiling', 'balance-sizes']
+
+    # Reequilibrar tamanhos de todos os tiles do workspace (50/50, 33/33/33...)
+    alt-equal = 'balance-sizes'
+
     # Alternar entre o workspace atual e o anterior / mover workspace para outro monitor
     alt-tab = 'workspace-back-and-forth'
     alt-shift-tab = 'move-workspace-to-monitor --wrap-around next'
 
-    # Ciclar layout (h_tiles -> v_tiles -> v_accordion -> h_accordion), igual a $mod+Ctrl+Tab no i3
-    alt-ctrl-tab = 'exec-and-forget "$HOME/.config/aerospace/layout-cycle"'
-
-    # Entrar no modo service (splits, fullscreen, flutuante, scratchpad, resize, fechar, sair...)
+    # Entrar no modo service (direção h/v, fullscreen, scratchpad, resize, fechar, sair...)
     alt-slash = 'mode service'
 
 # =============================================================================
@@ -130,11 +132,11 @@ gaps.outer.right =      6
     alt-slash = 'mode main'
     backspace = 'mode main'
 
-    # Splits estilo i3: próxima janela abre ao lado (h) ou abaixo (v)
-    h = ['split horizontal', 'mode main']
-    v = ['split vertical', 'mode main']
+    # Orientação direta do grupo atual: lado a lado (h) ou um embaixo do outro (v)
+    h = ['layout h_tiles', 'mode main']
+    v = ['layout v_tiles', 'mode main']
 
-    # Juntar janela com a vizinha num contêiner comum (extra do AeroSpace)
+    # Juntar janela com a vizinha num subcontêiner comum (cria splits aninhados com normalização ligada)
     ctrl-j = ['join-with left', 'mode main']
     ctrl-k = ['join-with down', 'mode main']
     ctrl-l = ['join-with up', 'mode main']
@@ -144,21 +146,19 @@ gaps.outer.right =      6
     f = ['fullscreen', 'mode main']
     shift-f = ['macos-native-fullscreen', 'mode main']
 
-    # Ciclar layout (t, F11 ou Ctrl+Tab) e atalhos diretos de layout
+    # Atalhos extras de layout (ciclo completo também continua acessível aqui)
     t = ['exec-and-forget "$HOME/.config/aerospace/layout-cycle"', 'mode main']
-    f11 = ['exec-and-forget "$HOME/.config/aerospace/layout-cycle"', 'mode main']
-    ctrl-tab = ['exec-and-forget "$HOME/.config/aerospace/layout-cycle"', 'mode main']
     slash = ['layout tiles horizontal vertical', 'mode main']
     comma = ['layout accordion horizontal vertical', 'mode main']
 
-    # Organização da árvore: igualar tamanhos (= ou a) e achatar árvore (Shift+T)
+    # Organização da árvore: igualar tamanhos (= ou a) e resetar/achatar árvore (Shift+T)
     equal = ['balance-sizes', 'mode main']
     a = ['balance-sizes', 'mode main']
-    shift-t = ['flatten-workspace-tree', 'mode main']
+    shift-t = ['flatten-workspace-tree', 'balance-sizes', 'mode main']
 
-    # Alternar lado a lado / flutuante (Shift+Space) e voltar foco anterior (Space)
-    shift-space = ['layout floating tiling', 'mode main']
+    # Alternar foco com a janela anterior (Space) ou forçar tiling/floating (Shift+Space)
     space = ['focus-back-and-forth', 'mode main']
+    shift-space = ['layout floating tiling', 'balance-sizes', 'mode main']
 
     # Scratchpad: guardar janela (Shift+-) e mostrar/esconder (-)
     shift-minus = ['exec-and-forget "$HOME/.config/aerospace/scratchpad" move', 'mode main']
@@ -184,7 +184,7 @@ gaps.outer.right =      6
     shift-e = 'mode exit'
 
 # =============================================================================
-# MODO RESIZE (⌥/ depois r) — idêntico ao mode "resize" do i3
+# MODO RESIZE (⌥/ depois r) — único lugar para alterar proporções manualmente (igual ao i3)
 # =============================================================================
 [mode.resize.binding]
     # Ajuste fino (50 pt)
@@ -230,8 +230,33 @@ gaps.outer.right =      6
     enter = 'mode main'
 
 # =============================================================================
-# JANELAS FLUTUANTES AUTOMÁTICAS — utilitários, diálogos e popups do macOS
+# REGRAS AUTOMÁTICAS DE JANELAS — apps principais sempre em mosaico balanceado
 # =============================================================================
+[[on-window-detected]]
+    if.app-id = 'com.apple.Safari'
+    run = ['layout tiling', 'balance-sizes']
+
+[[on-window-detected]]
+    if.app-id = 'com.google.Chrome'
+    run = ['layout tiling', 'balance-sizes']
+
+[[on-window-detected]]
+    if.app-id = 'net.kovidgoyal.kitty'
+    run = ['layout tiling', 'balance-sizes']
+
+[[on-window-detected]]
+    if.app-id = 'com.apple.dt.Xcode'
+    run = ['layout tiling', 'balance-sizes']
+
+[[on-window-detected]]
+    if.app-id = 'md.obsidian'
+    run = ['layout tiling', 'balance-sizes']
+
+[[on-window-detected]]
+    if.app-id = 'com.hnc.Discord'
+    run = ['layout tiling', 'balance-sizes']
+
+# Utilitários, diálogos e popups do macOS abrem flutuando
 [[on-window-detected]]
     if.app-id = 'com.apple.systempreferences'
     run = 'layout floating'

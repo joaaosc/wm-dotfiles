@@ -1,36 +1,44 @@
 #!/bin/bash
 # ~/.config/aerospace/layout-cycle
-# Análogo ao ~/.config/i3/layout-cycle do Gentoo.
-#
-# Cicla o leiaute do contêiner da janela em foco na mesma ordem do i3:
-#   lado a lado (h_tiles) -> um embaixo do outro (v_tiles) ->
-#   empilhado (v_accordion) -> abas (h_accordion) -> lado a lado (h_tiles)
+# Cicla o leiaute do contêiner da janela em foco (análogo ao i3):
+#   h_tiles (lado a lado) -> v_tiles (vertical) ->
+#   h_accordion (abas) -> v_accordion (empilhado) -> h_tiles
 
 set -euo pipefail
 
 AEROSPACE="/opt/homebrew/bin/aerospace"
 [ -x "$AEROSPACE" ] || AEROSPACE="$(command -v aerospace)"
 
+toast() {
+    local msg="$1"
+    open -g "hammerspoon://aerospace?toast=${msg}" >/dev/null 2>&1 || true
+}
+
 current="$("$AEROSPACE" list-windows --focused --format '%{window-parent-container-layout}' 2>/dev/null || true)"
 
 case "$current" in
     h_tiles)
         "$AEROSPACE" layout v_tiles
+        toast "Layout%3A%20Vertical%20(tiles%20V)"
         ;;
     v_tiles)
-        "$AEROSPACE" layout v_accordion
-        ;;
-    v_accordion)
         "$AEROSPACE" layout h_accordion
+        toast "Layout%3A%20Abas%20(accordion%20H)"
         ;;
     h_accordion)
+        "$AEROSPACE" layout v_accordion
+        toast "Layout%3A%20Empilhado%20(accordion%20V)"
+        ;;
+    v_accordion)
         "$AEROSPACE" layout h_tiles
+        toast "Layout%3A%20Lado%20a%20lado%20(tiles%20H)"
         ;;
     floating)
-        # No i3, ciclar layout não força janela flutuante para tiling.
+        toast "Janela%20flutuante%20%E2%80%94%20use%20%E2%8C%A5%E2%87%A7Space%20para%20encaixar%20no%20mosaico"
         exit 0
         ;;
     *)
         "$AEROSPACE" layout h_tiles
+        toast "Layout%3A%20Lado%20a%20lado%20(tiles%20H)"
         ;;
 esac
